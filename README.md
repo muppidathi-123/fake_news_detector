@@ -86,7 +86,7 @@ Regenerate the comparison after transformer evaluation:
 ```powershell
 python -m src.evaluation.report
 ```
-The transformer row is added only when both transformer validation and test metric files are present.
+The transformer row is added when both transformer validation and test metric files are present. In a fresh Colab clone, the report can be generated as a transformer-only report if classical metrics are not present.
 
 ## Inspect model errors
 

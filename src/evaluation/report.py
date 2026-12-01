@@ -12,23 +12,29 @@ def write_comparison_report(
     transformer_validation_path="models/transformer/validation_metrics.json",
 ):
     source = Path(metrics_path)
-    if not source.exists():
-        raise FileNotFoundError(f"Metrics file not found: {source}. Train the models first.")
-    metrics = json.loads(source.read_text(encoding="utf-8"))
+    metrics = json.loads(source.read_text(encoding="utf-8")) if source.exists() else {}
+    transformer_test = Path(transformer_metrics_path)
+    transformer_validation = Path(transformer_validation_path)
+    has_transformer = transformer_test.exists() and transformer_validation.exists()
+    if not metrics and not has_transformer:
+        raise FileNotFoundError("No generated metrics found. Train or evaluate a model first.")
     lines = [
-        "# Classical model comparison",
+        "# Model comparison",
         "",
         "These metrics were generated from the executed training run. The test split must not be used for tuning.",
         "",
-        "| Model | Validation F1 | Test F1 | Validation ROC-AUC | Test ROC-AUC |",
-        "|---|---:|---:|---:|---:|",
     ]
-    for name, values in metrics.items():
-        validation, test = values["validation"], values["test"]
-        lines.append(f"| {name} | {validation['f1_macro']:.4f} | {test['f1_macro']:.4f} | {validation['roc_auc']:.4f} | {test['roc_auc']:.4f} |")
-    transformer_test = Path(transformer_metrics_path)
-    transformer_validation = Path(transformer_validation_path)
-    if transformer_test.exists() and transformer_validation.exists():
+    if metrics:
+        lines.extend([
+            "## Classical models",
+            "",
+            "| Model | Validation F1 | Test F1 | Validation ROC-AUC | Test ROC-AUC |",
+            "|---|---:|---:|---:|---:|",
+        ])
+        for name, values in metrics.items():
+            validation, test = values["validation"], values["test"]
+            lines.append(f"| {name} | {validation['f1_macro']:.4f} | {test['f1_macro']:.4f} | {validation['roc_auc']:.4f} | {test['roc_auc']:.4f} |")
+    if has_transformer:
         test_values = json.loads(transformer_test.read_text(encoding="utf-8"))
         validation_values = json.loads(transformer_validation.read_text(encoding="utf-8"))
         lines.extend([
