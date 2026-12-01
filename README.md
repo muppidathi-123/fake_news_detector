@@ -76,6 +76,12 @@ python -m src.models.train_transformer --epochs 2 --max-length 256
 
 The default model is DistilBERT. Run it on a GPU runtime when possible and save the resulting model and validation metrics under `models/transformer/`.
 
+Evaluate the saved transformer exactly once on the locked test split:
+```powershell
+python -m src.evaluation.evaluate_transformer
+```
+This writes `reports/generated/transformer_test_metrics.json`. Compare the result with `reports/ml_comparison.md` before selecting a production model.
+
 ## Inspect model errors
 
 ```powershell
