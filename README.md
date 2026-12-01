@@ -82,6 +82,12 @@ python -m src.evaluation.evaluate_transformer
 ```
 This writes `reports/generated/transformer_test_metrics.json`. Compare the result with `reports/ml_comparison.md` before selecting a production model.
 
+Regenerate the comparison after transformer evaluation:
+```powershell
+python -m src.evaluation.report
+```
+The transformer row is added only when both transformer validation and test metric files are present.
+
 ## Inspect model errors
 
 ```powershell
