@@ -4,6 +4,7 @@ Use a GPU runtime for this module. DistilBERT is the default to reduce memory us
 """
 
 import argparse
+import inspect
 import json
 from pathlib import Path
 
@@ -38,20 +39,23 @@ def train(model_name="distilbert-base-uncased", data_dir="datasets/processed", o
         predictions = np.argmax(logits, axis=-1)
         return {"accuracy": accuracy_score(labels, predictions), "f1_macro": f1_score(labels, predictions, average="macro", zero_division=0)}
 
-    arguments = TrainingArguments(
+    training_options = dict(
         output_dir=output_dir,
         learning_rate=2e-5,
         per_device_train_batch_size=8,
         per_device_eval_batch_size=8,
         num_train_epochs=epochs,
         weight_decay=0.01,
-        evaluation_strategy="epoch",
         save_strategy="epoch",
         load_best_model_at_end=True,
         metric_for_best_model="f1_macro",
         report_to="none",
         fp16=torch.cuda.is_available(),
     )
+    # Transformers renamed this argument in newer releases.
+    strategy_parameter = "eval_strategy" if "eval_strategy" in inspect.signature(TrainingArguments).parameters else "evaluation_strategy"
+    training_options[strategy_parameter] = "epoch"
+    arguments = TrainingArguments(**training_options)
     trainer = Trainer(
         model=model,
         args=arguments,
