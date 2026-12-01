@@ -1,0 +1,4 @@
+# PyTorch 2.5.1 has no wheel for Python 3.14.
+# 2.9.1 is available for the current Windows/Python 3.14 environment.
+torch==2.9.1
+

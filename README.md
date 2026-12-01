@@ -1,0 +1,88 @@
+# AI-Powered Fake News Detection System
+
+An educational, English-first fake-news detection MVP based on the PRD/TRD. The application keeps two concerns separate:
+
+1. **Model assessment**: a statistical classifier trained on labeled news text.
+2. **Evidence verification**: a future retrieval/NLI workflow, never a replacement for the classifier or proof of truth.
+
+## Current milestone
+
+The repository contains the Phase 1/3/4/8/9 foundation: preprocessing, TF-IDF + Logistic Regression training, metrics, a FastAPI backend, SQLite history, a Streamlit UI, and tests. The ISOT dataset is intentionally not included. Place `True.csv` and `Fake.csv` in `datasets/raw/` before training.
+
+## Setup (Windows PowerShell)
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-base.txt
+python -m pip install -r requirements-api.txt
+python -m pip install -r requirements-ui.txt
+```
+
+## Train the baseline
+
+```powershell
+python -m src.data.split
+python -m src.models.train_classical
+```
+
+The split command writes stratified train/validation/test CSV files. Training creates three model artifacts under `models/classical/` and writes comparable metrics under `reports/generated/`. It expects ISOT files with a `text` column and optional `title`, `subject`, and `date` columns.
+
+## Analyze the dataset first
+
+```powershell
+python -m src.data.analyze
+```
+
+This writes `reports/dataset_analysis.md` with actual counts and leakage warnings. Review it before treating model scores as meaningful.
+
+## Evaluate the baseline models
+
+```powershell
+python -m src.models.train_classical
+python -m src.evaluation.report
+```
+
+Review `reports/ml_comparison.md` before choosing a production model. The comparison keeps validation and test metrics separate.
+
+## Optional LSTM phase
+
+The LSTM building blocks are isolated in `src/models/lstm.py`. Install `requirements-dl.txt` only when beginning deep-learning experiments; the production API continues using the evaluated classical model until an LSTM is trained and compared on the locked test split.
+
+Train the LSTM after the processed splits exist:
+
+```powershell
+python -m src.models.train_lstm --epochs 8
+```
+
+The best checkpoint is saved to `models/lstm/best.pt`, with validation history in `models/lstm/training_history.json`.
+
+Evaluate the LSTM once on the locked test split:
+
+```powershell
+python -m src.evaluation.evaluate_lstm
+```
+
+This writes `reports/generated/lstm_test_metrics.json`. Compare it with the classical test metrics before changing the production model.
+
+## Inspect model errors
+
+```powershell
+python -m src.evaluation.error_analysis
+```
+
+This writes `reports/error_analysis.md` with false-positive and false-negative examples from the locked test split.
+
+## Run the application
+
+```powershell
+uvicorn backend.main:app --reload
+streamlit run frontend/app.py
+```
+
+Open the API docs at `http://127.0.0.1:8000/docs`.
+
+## Important limitations
+
+The classifier identifies patterns learned from its training data; confidence is not factual certainty. ISOT has known publisher/format leakage and distribution bias. Results must be validated on a held-out, out-of-distribution dataset before making performance claims. Evidence verification is not yet implemented in this milestone and is shown as a separate unavailable state in the API/UI.
+
