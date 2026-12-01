@@ -56,15 +56,18 @@ def train(model_name="distilbert-base-uncased", data_dir="datasets/processed", o
     strategy_parameter = "eval_strategy" if "eval_strategy" in inspect.signature(TrainingArguments).parameters else "evaluation_strategy"
     training_options[strategy_parameter] = "epoch"
     arguments = TrainingArguments(**training_options)
-    trainer = Trainer(
-        model=model,
-        args=arguments,
-        train_dataset=train_dataset,
-        eval_dataset=validation_dataset,
-        tokenizer=tokenizer,
-        data_collator=DataCollatorWithPadding(tokenizer=tokenizer),
-        compute_metrics=compute_metrics,
-    )
+    trainer_options = {
+        "model": model,
+        "args": arguments,
+        "train_dataset": train_dataset,
+        "eval_dataset": validation_dataset,
+        "data_collator": DataCollatorWithPadding(tokenizer=tokenizer),
+        "compute_metrics": compute_metrics,
+    }
+    # Trainer renamed tokenizer= to processing_class= in newer releases.
+    trainer_parameter = "processing_class" if "processing_class" in inspect.signature(Trainer).parameters else "tokenizer"
+    trainer_options[trainer_parameter] = tokenizer
+    trainer = Trainer(**trainer_options)
     trainer.train()
     metrics = trainer.evaluate()
     Path(output_dir).mkdir(parents=True, exist_ok=True)
