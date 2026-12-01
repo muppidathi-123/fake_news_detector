@@ -65,6 +65,17 @@ python -m src.evaluation.evaluate_lstm
 
 This writes `reports/generated/lstm_test_metrics.json`. Compare it with the classical test metrics before changing the production model.
 
+## Optional transformer phase (Colab GPU)
+
+Install the transformer dependencies in Colab:
+
+```powershell
+python -m pip install -r requirements-transformers.txt
+python -m src.models.train_transformer --epochs 2 --max-length 256
+```
+
+The default model is DistilBERT. Run it on a GPU runtime when possible and save the resulting model and validation metrics under `models/transformer/`.
+
 ## Inspect model errors
 
 ```powershell
