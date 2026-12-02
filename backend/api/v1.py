@@ -7,7 +7,7 @@ routes expose the same model behavior under a versioned namespace.
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
-from backend.database import get_history_item, list_history, save_prediction
+from backend.database import get_analytics, get_history_item, list_history, save_prediction
 from backend.schemas.predict import PredictRequest, PredictionResponse
 from backend.services import model_is_loaded, predict
 
@@ -21,10 +21,13 @@ def health():
 
 @router.post("/analyze", response_model=PredictionResponse)
 def analyze(request: PredictRequest):
-    result = predict(
-        (request.headline + "\n" if request.headline else "") + request.text,
-        request.explain,
-    )
+    try:
+        result = predict(
+            (request.headline + "\n" if request.headline else "") + request.text,
+            request.explain,
+        )
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     language = "en" if request.language == "auto" else request.language
     analysis_id, created_at = save_prediction(request.text, language, request.source_url, result)
     return {
@@ -65,7 +68,9 @@ def evidence_search(_request: EvidenceSearchRequest):
 
 @router.get("/analytics")
 def analytics():
-    return {
-        "status": "not_configured",
-        "message": "Analytics will be connected to PostgreSQL in the database phase.",
-    }
+    return get_analytics()
+
+
+@router.get("/model-info")
+def model_info():
+    return {"name": "logreg_tfidf", "version": "0.1.0", "loaded": model_is_loaded()}

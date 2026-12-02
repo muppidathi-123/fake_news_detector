@@ -24,6 +24,14 @@ def test_evidence_endpoint_does_not_fabricate_sources():
         assert response.json()["sources"] == []
 
 
+def test_analytics_endpoint_returns_real_database_shape():
+    with TestClient(app) as client:
+        response = client.get("/api/v1/analytics")
+        assert response.status_code == 200
+        assert "total_articles" in response.json()
+        assert "label_distribution" in response.json()
+
+
 def test_predict_validates_short_text():
     with TestClient(app) as client:
         response = client.post("/predict", json={"text": "too short"})

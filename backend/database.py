@@ -63,3 +63,14 @@ def get_history_item(analysis_id: int):
     item["explanation"] = json.loads(item.pop("explanation_json"))
     return item
 
+
+def get_analytics():
+    """Return aggregate counts from persisted analyses for dashboard use."""
+    with engine.begin() as conn:
+        total = conn.execute(text("SELECT COUNT(*) FROM predictions")).scalar_one()
+        grouped = conn.execute(
+            text("SELECT label, COUNT(*) AS count FROM predictions GROUP BY label")
+        ).mappings().all()
+    distribution = {row["label"]: int(row["count"]) for row in grouped}
+    return {"total_articles": int(total), "label_distribution": distribution}
+
