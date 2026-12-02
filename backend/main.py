@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.database import get_history_item, init_db, list_history, save_prediction
 from backend.schemas.predict import PredictRequest, PredictionResponse
 from backend.services import load_model, model_is_loaded, predict
+from backend.api.v1 import router as v1_router
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
@@ -15,7 +16,8 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title="Fake News Detection API", version="0.1.0", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:8501", "http://127.0.0.1:8501"], allow_methods=["*"], allow_headers=["*"])
+app.include_router(v1_router)
+app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:8501", "http://127.0.0.1:8501", "http://localhost:8502", "http://127.0.0.1:8502"], allow_methods=["*"], allow_headers=["*"])
 
 
 @app.get("/health")

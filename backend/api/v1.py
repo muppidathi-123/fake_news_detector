@@ -1,0 +1,71 @@
+"""Stable version-one API contract for the future web frontend.
+
+The existing root routes remain available for Streamlit compatibility. These
+routes expose the same model behavior under a versioned namespace.
+"""
+
+from fastapi import APIRouter, HTTPException, Query
+from pydantic import BaseModel, Field
+
+from backend.database import get_history_item, list_history, save_prediction
+from backend.schemas.predict import PredictRequest, PredictionResponse
+from backend.services import model_is_loaded, predict
+
+router = APIRouter(prefix="/api/v1")
+
+
+@router.get("/health")
+def health():
+    return {"status": "ok", "model_loaded": model_is_loaded(), "api_version": "v1"}
+
+
+@router.post("/analyze", response_model=PredictionResponse)
+def analyze(request: PredictRequest):
+    result = predict(
+        (request.headline + "\n" if request.headline else "") + request.text,
+        request.explain,
+    )
+    language = "en" if request.language == "auto" else request.language
+    analysis_id, created_at = save_prediction(request.text, language, request.source_url, result)
+    return {
+        **result,
+        "analysis_id": analysis_id,
+        "language": language,
+        "disclaimer": "Model confidence is not factual certainty.",
+        "created_at": created_at,
+    }
+
+
+@router.get("/history")
+def history(limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge=0)):
+    return {"items": list_history(limit, offset), "limit": limit, "offset": offset}
+
+
+@router.get("/history/{analysis_id}")
+def history_detail(analysis_id: int):
+    item = get_history_item(analysis_id)
+    if item is None:
+        raise HTTPException(status_code=404, detail="Analysis not found")
+    return item
+
+
+class EvidenceSearchRequest(BaseModel):
+    claim: str = Field(min_length=10, max_length=2_000)
+
+
+@router.post("/evidence/search")
+def evidence_search(_request: EvidenceSearchRequest):
+    return {
+        "status": "not_configured",
+        "verdict": "insufficient_evidence",
+        "sources": [],
+        "message": "Evidence retrieval is not configured yet; no sources were fabricated.",
+    }
+
+
+@router.get("/analytics")
+def analytics():
+    return {
+        "status": "not_configured",
+        "message": "Analytics will be connected to PostgreSQL in the database phase.",
+    }

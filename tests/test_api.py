@@ -10,6 +10,20 @@ def test_health_endpoint():
     assert response.json()["status"] == "ok"
 
 
+def test_versioned_health_endpoint():
+    with TestClient(app) as client:
+        response = client.get("/api/v1/health")
+        assert response.status_code == 200
+        assert response.json()["api_version"] == "v1"
+
+
+def test_evidence_endpoint_does_not_fabricate_sources():
+    with TestClient(app) as client:
+        response = client.post("/api/v1/evidence/search", json={"claim": "The council approved the plan."})
+        assert response.status_code == 200
+        assert response.json()["sources"] == []
+
+
 def test_predict_validates_short_text():
     with TestClient(app) as client:
         response = client.post("/predict", json={"text": "too short"})

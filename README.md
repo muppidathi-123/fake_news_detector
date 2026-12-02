@@ -105,6 +105,8 @@ streamlit run frontend/app.py
 
 Open the API docs at `http://127.0.0.1:8000/docs`.
 
+The versioned API contract is also available under `/api/v1`: `/health`, `/analyze`, `/history`, `/history/{id}`, `/evidence/search`, and `/analytics`. The original root routes remain available for Streamlit compatibility while the Next.js frontend is developed.
+
 Run the services in two PowerShell terminals from the repository root:
 
 Terminal 1:
