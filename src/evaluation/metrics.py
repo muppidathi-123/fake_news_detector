@@ -1,6 +1,15 @@
 """Reusable classification metrics."""
 
-from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, precision_score, recall_score, roc_auc_score
+from sklearn.metrics import (
+    accuracy_score,
+    average_precision_score,
+    brier_score_loss,
+    confusion_matrix,
+    f1_score,
+    precision_score,
+    recall_score,
+    roc_auc_score,
+)
 
 
 def classification_metrics(y_true, y_pred, probabilities=None) -> dict[str, float]:
@@ -12,6 +21,8 @@ def classification_metrics(y_true, y_pred, probabilities=None) -> dict[str, floa
     }
     if probabilities is not None:
         result["roc_auc"] = float(roc_auc_score(y_true, probabilities))
+        result["pr_auc"] = float(average_precision_score(y_true, probabilities))
+        result["brier_score"] = float(brier_score_loss(y_true, probabilities))
     return result
 
 

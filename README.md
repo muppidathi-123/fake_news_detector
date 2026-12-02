@@ -96,6 +96,9 @@ python -m src.evaluation.error_analysis
 
 This writes `reports/error_analysis.md` with false-positive and false-negative examples from the locked test split.
 
+The baseline model's scope, evaluation policy, explainability behavior, and
+known limitations are documented in [docs/model_card.md](docs/model_card.md).
+
 ## Run the application
 
 ```powershell
