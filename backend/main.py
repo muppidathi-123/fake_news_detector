@@ -8,6 +8,7 @@ from backend.database import get_history_item, init_db, list_history, save_predi
 from backend.schemas.predict import PredictRequest, PredictionResponse
 from backend.services import load_model, model_is_loaded, predict
 from backend.api.v1 import router as v1_router
+from backend.security import SecurityMiddleware
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
@@ -18,6 +19,7 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(title="Fake News Detection API", version="0.1.0", lifespan=lifespan)
 app.include_router(v1_router)
+app.add_middleware(SecurityMiddleware)
 app.add_middleware(CORSMiddleware, allow_origins=allowed_origins(), allow_methods=["*"], allow_headers=["*"])
 
 

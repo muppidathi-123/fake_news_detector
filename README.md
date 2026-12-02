@@ -175,6 +175,11 @@ The backend loads configuration from a local `.env` file. Copy `.env.example`
 to `.env`, keep secrets only in that untracked file, and use a comma-separated
 `ALLOWED_ORIGINS` value for trusted frontend origins.
 
+The API also applies a configurable rolling-window limit through
+`RATE_LIMIT_PER_MINUTE` and adds baseline security headers. This limiter is
+process-local; production deployments with multiple workers should move the
+counter to Redis before relying on it for global enforcement.
+
 ## Important limitations
 
 The classifier identifies patterns learned from its training data; confidence is not factual certainty. ISOT has known publisher/format leakage and distribution bias. Results must be validated on a held-out, out-of-distribution dataset before making performance claims. Evidence verification is a separate fact-check review workflow and must not be treated as equivalent to the model prediction.
