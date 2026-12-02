@@ -178,7 +178,9 @@ to `.env`, keep secrets only in that untracked file, and use a comma-separated
 The API also applies a configurable rolling-window limit through
 `RATE_LIMIT_PER_MINUTE` and adds baseline security headers. This limiter is
 process-local; production deployments with multiple workers should move the
-counter to Redis before relying on it for global enforcement.
+counter to Redis before relying on it for global enforcement. Set `REDIS_URL`
+and install `requirements-db.txt` to enable the distributed counter; the API
+falls back locally if Redis is unavailable.
 
 ## Important limitations
 
