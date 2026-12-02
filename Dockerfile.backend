@@ -1,0 +1,17 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /app
+COPY requirements-base.txt requirements-api.txt requirements-db.txt ./
+RUN pip install --no-cache-dir -r requirements-base.txt -r requirements-api.txt -r requirements-db.txt
+
+COPY backend ./backend
+COPY evidence_engine ./evidence_engine
+COPY src ./src
+COPY alembic.ini ./
+COPY migrations ./migrations
+
+EXPOSE 8000
+CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]

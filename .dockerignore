@@ -1,0 +1,12 @@
+.git
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+frontend-next/node_modules
+frontend-next/.next
+.env
+fake_news.db
+datasets/raw
+datasets/processed
+reports/generated

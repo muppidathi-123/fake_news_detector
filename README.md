@@ -182,6 +182,20 @@ counter to Redis before relying on it for global enforcement. Set `REDIS_URL`
 and install `requirements-db.txt` to enable the distributed counter; the API
 falls back locally if Redis is unavailable.
 
+## Run the local Docker stack
+
+Docker Compose starts PostgreSQL, Redis, FastAPI, and the Next.js frontend
+together:
+
+```powershell
+docker compose up --build
+```
+
+Open `http://localhost:3000`. The backend image expects the trained model at
+`models/classical/logreg_tfidf.joblib`; train the classical model locally first
+if that file is not present. The Compose database password is for local
+development only and must be replaced before any shared deployment.
+
 ## Important limitations
 
 The classifier identifies patterns learned from its training data; confidence is not factual certainty. ISOT has known publisher/format leakage and distribution bias. Results must be validated on a held-out, out-of-distribution dataset before making performance claims. Evidence verification is a separate fact-check review workflow and must not be treated as equivalent to the model prediction.
