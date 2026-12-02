@@ -44,6 +44,19 @@ export async function analyzeArticle(input: {
   return response.json();
 }
 
+export async function analyzeUrlArticle(url: string): Promise<PredictionResult> {
+  const response = await fetch(`${API_URL}/api/v1/analyze/url`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url, explain: true, language: "auto" }),
+  });
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(detail || "The URL analysis request failed.");
+  }
+  return response.json();
+}
+
 export async function searchEvidence(claim: string): Promise<EvidenceResult> {
   const response = await fetch(`${API_URL}/api/v1/evidence/search`, {
     method: "POST",

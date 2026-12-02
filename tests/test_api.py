@@ -44,3 +44,10 @@ def test_history_detail_returns_not_found_for_unknown_analysis():
         response = client.get("/history/999999999")
     assert response.status_code == 404
 
+
+def test_url_analysis_blocks_private_network_targets():
+    with TestClient(app) as client:
+        response = client.post("/api/v1/analyze/url", json={"url": "http://127.0.0.1:8000/article"})
+    assert response.status_code == 400
+    assert "Private or local" in response.json()["detail"]
+

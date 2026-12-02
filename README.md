@@ -122,6 +122,11 @@ Open the API docs at `http://127.0.0.1:8000/docs`.
 
 The versioned API contract is also available under `/api/v1`: `/health`, `/analyze`, `/history`, `/history/{id}`, `/evidence/search`, and `/analytics`. The original root routes remain available for Streamlit compatibility while the Next.js frontend is developed.
 
+`POST /api/v1/analyze/url` also accepts public HTTP(S) article URLs. It blocks
+private/local network targets, does not follow redirects, limits response size,
+and accepts only HTML or plain text. URL extraction is best-effort; source
+content still requires human review and separate evidence verification.
+
 ## Next.js frontend prototype
 
 The new frontend lives in `frontend-next/` and uses the versioned API while Streamlit remains available as the prototype. Run it from a separate terminal:

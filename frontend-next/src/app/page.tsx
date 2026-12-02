@@ -7,10 +7,11 @@ import { useForm } from "react-hook-form";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { z } from "zod";
 
-import { analyzeArticle, EvidenceResult, PredictionResult, searchEvidence } from "@/lib/api";
+import { analyzeArticle, analyzeUrlArticle, EvidenceResult, PredictionResult, searchEvidence } from "@/lib/api";
 
 const formSchema = z.object({
   headline: z.string().max(500, "Headline must be 500 characters or less").optional(),
+  url: z.union([z.literal(""), z.string().url("Enter a valid article URL")]),
   text: z.string().trim().min(20, "Article text must contain at least 20 characters").max(20_000),
 });
 
@@ -33,7 +34,7 @@ export default function Home() {
   const [articleText, setArticleText] = useState("");
   const { register, handleSubmit, setValue, formState: { errors } } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: { headline: "", text: "" },
+    defaultValues: { headline: "", url: "", text: "" },
   });
 
   const onSubmit = async (values: FormValues) => {
@@ -41,9 +42,9 @@ export default function Home() {
     setError(null);
     setResult(null);
     setEvidence(null);
-    setArticleText(values.text);
+      setArticleText(values.text);
     try {
-      setResult(await analyzeArticle(values));
+      setResult(values.url ? await analyzeUrlArticle(values.url) : await analyzeArticle(values));
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Unable to reach the API.");
     } finally {
@@ -98,6 +99,9 @@ export default function Home() {
               <label className="mb-2 block text-sm font-medium text-slate-200" htmlFor="headline">Headline <span className="font-normal text-slate-500">(optional)</span></label>
               <input id="headline" {...register("headline")} placeholder="Paste the article headline" className="mb-5 w-full rounded-xl border border-white/10 bg-slate-950/70 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-blue-400" />
               {errors.headline && <p className="mb-3 text-xs text-rose-300">{errors.headline.message}</p>}
+              <label className="mb-2 block text-sm font-medium text-slate-200" htmlFor="url">Article URL <span className="font-normal text-slate-500">(optional)</span></label>
+              <input id="url" {...register("url")} placeholder="https://example.com/article" className="mb-5 w-full rounded-xl border border-white/10 bg-slate-950/70 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-blue-400" />
+              {errors.url && <p className="mb-3 text-xs text-rose-300">{errors.url.message}</p>}
               <label className="mb-2 block text-sm font-medium text-slate-200" htmlFor="text">Article text</label>
               <textarea id="text" {...register("text")} rows={10} placeholder="Paste at least 20 characters of article text…" className="w-full resize-y rounded-xl border border-white/10 bg-slate-950/70 px-4 py-3 text-sm leading-6 text-white outline-none transition placeholder:text-slate-600 focus:border-blue-400" />
               {errors.text && <p className="mt-2 text-xs text-rose-300">{errors.text.message}</p>}

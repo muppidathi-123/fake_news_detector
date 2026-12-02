@@ -5,11 +5,12 @@ routes expose the same model behavior under a versioned namespace.
 """
 
 from fastapi import APIRouter, HTTPException, Query
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, HttpUrl
 
 from backend.database import get_analytics, get_history_item, list_history, save_prediction
 from backend.schemas.predict import PredictRequest, PredictionResponse
 from backend.services import model_is_loaded, predict
+from backend.url_fetch import ArticleFetchError, fetch_article
 from evidence_engine.service import search_evidence
 
 router = APIRouter(prefix="/api/v1")
@@ -55,6 +56,32 @@ def history_detail(analysis_id: int):
 
 class EvidenceSearchRequest(BaseModel):
     claim: str = Field(min_length=10, max_length=2_000)
+
+
+class UrlAnalyzeRequest(BaseModel):
+    url: HttpUrl
+    language: str = Field(default="auto", pattern="^(auto|en|ta)$")
+    explain: bool = True
+
+
+@router.post("/analyze/url", response_model=PredictionResponse)
+def analyze_url(request: UrlAnalyzeRequest):
+    try:
+        article = fetch_article(str(request.url))
+        result = predict(article["text"], request.explain)
+    except ArticleFetchError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    language = "en" if request.language == "auto" else request.language
+    analysis_id, created_at = save_prediction(article["text"], language, request.url, result)
+    return {
+        **result,
+        "analysis_id": analysis_id,
+        "language": language,
+        "disclaimer": "Model confidence is not factual certainty.",
+        "created_at": created_at,
+    }
 
 
 @router.post("/evidence/search")
