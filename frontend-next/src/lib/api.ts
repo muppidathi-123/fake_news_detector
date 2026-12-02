@@ -9,6 +9,22 @@ export type PredictionResult = {
   model: { name: string; version: string };
 };
 
+export type EvidenceResult = {
+  status: string;
+  verdict: string;
+  message: string;
+  claims: string[];
+  sources: Array<{
+    claim: string;
+    url: string;
+    title: string;
+    publisher: string;
+    publisher_site: string;
+    publication_date: string;
+    rating: string;
+  }>;
+};
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 
 export async function analyzeArticle(input: {
@@ -24,6 +40,19 @@ export async function analyzeArticle(input: {
   if (!response.ok) {
     const detail = await response.text();
     throw new Error(detail || "The analysis request failed.");
+  }
+  return response.json();
+}
+
+export async function searchEvidence(claim: string): Promise<EvidenceResult> {
+  const response = await fetch(`${API_URL}/api/v1/evidence/search`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ claim }),
+  });
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(detail || "The evidence request failed.");
   }
   return response.json();
 }

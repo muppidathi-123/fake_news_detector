@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { z } from "zod";
 
-import { analyzeArticle, PredictionResult } from "@/lib/api";
+import { analyzeArticle, EvidenceResult, PredictionResult, searchEvidence } from "@/lib/api";
 
 const formSchema = z.object({
   headline: z.string().max(500, "Headline must be 500 characters or less").optional(),
@@ -28,6 +28,9 @@ export default function Home() {
   const [result, setResult] = useState<PredictionResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [evidenceLoading, setEvidenceLoading] = useState(false);
+  const [evidence, setEvidence] = useState<EvidenceResult | null>(null);
+  const [articleText, setArticleText] = useState("");
   const { register, handleSubmit, setValue, formState: { errors } } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: { headline: "", text: "" },
@@ -37,12 +40,26 @@ export default function Home() {
     setLoading(true);
     setError(null);
     setResult(null);
+    setEvidence(null);
+    setArticleText(values.text);
     try {
       setResult(await analyzeArticle(values));
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Unable to reach the API.");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const onEvidenceSearch = async () => {
+    setEvidenceLoading(true);
+    setError(null);
+    try {
+      setEvidence(await searchEvidence(articleText));
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Unable to retrieve evidence.");
+    } finally {
+      setEvidenceLoading(false);
     }
   };
 
@@ -102,7 +119,7 @@ export default function Home() {
             </div>
             <div className="rounded-2xl border border-amber-300/15 bg-amber-300/[0.06] p-5">
               <p className="text-sm font-semibold text-amber-200">Evidence verification</p>
-              <p className="mt-2 text-sm leading-6 text-amber-100/60">Source retrieval is a separate workflow and is not configured in this MVP. Always inspect original sources for important claims.</p>
+              <p className="mt-2 text-sm leading-6 text-amber-100/60">Evidence is checked separately from the model prediction using fact-check reviews.</p>
             </div>
           </aside>
         </section>
@@ -112,6 +129,13 @@ export default function Home() {
           <div className="grid gap-8 lg:grid-cols-[220px_1fr]">
             <div className="h-52"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={probabilityData} dataKey="value" nameKey="name" innerRadius={55} outerRadius={80} paddingAngle={4}>{probabilityData.map((entry, index) => <Cell key={entry.name} fill={colors[index]} />)}</Pie><Tooltip formatter={(value) => `${(Number(value) * 100).toFixed(1)}%`} /></PieChart></ResponsiveContainer></div>
             <div><h3 className="mb-3 text-sm font-semibold text-slate-200">Influential patterns</h3>{result.explanation.length ? <div className="grid gap-2 sm:grid-cols-2">{result.explanation.slice(0, 10).map((item) => <div key={`${item.token}-${item.weight}`} className="flex items-center justify-between rounded-lg bg-slate-950/60 px-3 py-2 text-sm"><span className="text-slate-300">{item.token}</span><span className={item.direction === "fake" ? "text-rose-300" : "text-blue-300"}>{item.weight.toFixed(3)}</span></div>)}</div> : <p className="text-sm text-slate-500">No explanation was returned.</p>}<div className="mt-5 flex items-start gap-2 text-xs text-slate-500"><CheckCircle2 size={15} className="mt-0.5 text-emerald-400" /> Explanations describe model behavior, not factual truth.</div><div className="mt-4 flex flex-wrap gap-2 text-[11px] text-slate-500">{Object.entries(result.explainability).map(([name, value]) => <span key={name} className="rounded-full border border-white/10 px-2 py-1">{name}: {value.status}</span>)}</div></div>
+          </div>
+          <div className="mt-8 border-t border-white/10 pt-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div><h3 className="text-sm font-semibold text-slate-200">Evidence verification</h3><p className="mt-1 text-xs text-slate-500">Fact-check reviews are evidence references, not automatic proof.</p></div>
+              <button onClick={onEvidenceSearch} disabled={evidenceLoading} className="rounded-lg border border-blue-400/30 px-3 py-2 text-xs font-semibold text-blue-200 transition hover:bg-blue-400/10 disabled:opacity-50">{evidenceLoading ? "Searching…" : "Check fact-check sources"}</button>
+            </div>
+            {evidence && <div className="mt-4 rounded-xl border border-white/10 bg-slate-950/50 p-4"><div className="flex flex-wrap gap-2 text-xs"><span className="rounded-full bg-blue-400/10 px-2 py-1 text-blue-200">Status: {evidence.status}</span><span className="rounded-full bg-amber-400/10 px-2 py-1 text-amber-200">Assessment: {evidence.verdict.replaceAll("_", " ")}</span></div><p className="mt-3 text-sm text-slate-400">{evidence.message}</p>{evidence.sources.length > 0 ? <div className="mt-4 space-y-3">{evidence.sources.map((source) => <a key={source.url} href={source.url} target="_blank" rel="noreferrer" className="block rounded-lg border border-white/10 p-3 transition hover:border-blue-300/40"><p className="text-sm font-medium text-blue-200">{source.title || source.rating || "Fact-check review"}</p><p className="mt-1 text-xs text-slate-500">{source.publisher} · {source.publication_date || "Date unavailable"}</p></a>)}</div> : <p className="mt-3 text-xs text-slate-500">No source reviews were returned.</p>}</div>}
           </div>
         </section>}
       </div>
