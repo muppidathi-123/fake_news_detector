@@ -104,11 +104,12 @@ Optional SHAP/LIME support can be installed with
 `not_installed` for either method when its dependency is unavailable; the
 existing linear TF-IDF explanation remains the default lightweight method.
 
-Evidence search now extracts candidate claims conservatively and returns an
-explicit `not_configured` response until a reviewed provider adapter is added.
-Set `EVIDENCE_PROVIDER_URL` only when an adapter has been implemented and its
-source schema, timeouts, and security controls have been reviewed. Model
-predictions are never used as evidence.
+Evidence search extracts candidate claims conservatively. To enable the Google
+Fact Check Tools adapter, create an API key and set
+`GOOGLE_FACT_CHECK_API_KEY` in `.env` (never commit it). The adapter uses a
+short timeout, validates returned source URLs, preserves publisher/date/rating
+metadata, and returns `not_configured`, `provider_error`, or `no_results` when
+evidence cannot be retrieved. Model predictions are never used as evidence.
 
 ## Run the application
 
