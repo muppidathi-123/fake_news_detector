@@ -12,7 +12,11 @@ import { analyzeArticle, analyzeUrlArticle, EvidenceResult, PredictionResult, se
 const formSchema = z.object({
   headline: z.string().max(500, "Headline must be 500 characters or less").optional(),
   url: z.union([z.literal(""), z.string().url("Enter a valid article URL")]),
-  text: z.string().trim().min(20, "Article text must contain at least 20 characters").max(20_000),
+  text: z.string().max(20_000),
+}).superRefine((values, context) => {
+  if (!values.url && values.text.trim().length < 20) {
+    context.addIssue({ code: "custom", path: ["text"], message: "Article text must contain at least 20 characters unless a URL is provided" });
+  }
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -137,7 +141,7 @@ export default function Home() {
           <div className="mt-8 border-t border-white/10 pt-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div><h3 className="text-sm font-semibold text-slate-200">Evidence verification</h3><p className="mt-1 text-xs text-slate-500">Fact-check reviews are evidence references, not automatic proof.</p></div>
-              <button onClick={onEvidenceSearch} disabled={evidenceLoading} className="rounded-lg border border-blue-400/30 px-3 py-2 text-xs font-semibold text-blue-200 transition hover:bg-blue-400/10 disabled:opacity-50">{evidenceLoading ? "Searching…" : "Check fact-check sources"}</button>
+              <button onClick={onEvidenceSearch} disabled={evidenceLoading || !articleText.trim()} className="rounded-lg border border-blue-400/30 px-3 py-2 text-xs font-semibold text-blue-200 transition hover:bg-blue-400/10 disabled:opacity-50">{evidenceLoading ? "Searching…" : "Check fact-check sources"}</button>
             </div>
             {evidence && <div className="mt-4 rounded-xl border border-white/10 bg-slate-950/50 p-4"><div className="flex flex-wrap gap-2 text-xs"><span className="rounded-full bg-blue-400/10 px-2 py-1 text-blue-200">Status: {evidence.status}</span><span className="rounded-full bg-amber-400/10 px-2 py-1 text-amber-200">Assessment: {evidence.verdict.replaceAll("_", " ")}</span></div><p className="mt-3 text-sm text-slate-400">{evidence.message}</p>{evidence.sources.length > 0 ? <div className="mt-4 space-y-3">{evidence.sources.map((source) => <a key={source.url} href={source.url} target="_blank" rel="noreferrer" className="block rounded-lg border border-white/10 p-3 transition hover:border-blue-300/40"><p className="text-sm font-medium text-blue-200">{source.title || source.rating || "Fact-check review"}</p><p className="mt-1 text-xs text-slate-500">{source.publisher} · {source.publication_date || "Date unavailable"}</p></a>)}</div> : <p className="mt-3 text-xs text-slate-500">No source reviews were returned.</p>}</div>}
           </div>
