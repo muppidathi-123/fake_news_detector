@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 from backend.database import get_analytics, get_history_item, list_history, save_prediction
 from backend.schemas.predict import PredictRequest, PredictionResponse
 from backend.services import model_is_loaded, predict
+from evidence_engine.service import search_evidence
 
 router = APIRouter(prefix="/api/v1")
 
@@ -57,13 +58,8 @@ class EvidenceSearchRequest(BaseModel):
 
 
 @router.post("/evidence/search")
-def evidence_search(_request: EvidenceSearchRequest):
-    return {
-        "status": "not_configured",
-        "verdict": "insufficient_evidence",
-        "sources": [],
-        "message": "Evidence retrieval is not configured yet; no sources were fabricated.",
-    }
+def evidence_search(request: EvidenceSearchRequest):
+    return search_evidence(request.claim)
 
 
 @router.get("/analytics")

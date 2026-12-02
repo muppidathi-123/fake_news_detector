@@ -22,6 +22,7 @@ def test_evidence_endpoint_does_not_fabricate_sources():
         response = client.post("/api/v1/evidence/search", json={"claim": "The council approved the plan."})
         assert response.status_code == 200
         assert response.json()["sources"] == []
+        assert response.json()["claims"]
 
 
 def test_analytics_endpoint_returns_real_database_shape():

@@ -104,6 +104,12 @@ Optional SHAP/LIME support can be installed with
 `not_installed` for either method when its dependency is unavailable; the
 existing linear TF-IDF explanation remains the default lightweight method.
 
+Evidence search now extracts candidate claims conservatively and returns an
+explicit `not_configured` response until a reviewed provider adapter is added.
+Set `EVIDENCE_PROVIDER_URL` only when an adapter has been implemented and its
+source schema, timeouts, and security controls have been reviewed. Model
+predictions are never used as evidence.
+
 ## Run the application
 
 ```powershell
