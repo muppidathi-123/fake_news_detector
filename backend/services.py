@@ -7,6 +7,7 @@ import joblib
 
 from src.evaluation.calibration import classify_probability
 from src.explainability.explain_linear import explain_pipeline
+from src.explainability.optional_methods import build_explainability
 
 MODEL_PATH = Path(os.getenv("MODEL_PATH", "models/classical/logreg_tfidf.joblib"))
 _model = None
@@ -31,5 +32,18 @@ def predict(text: str, explain: bool = True):
     fake, reliable = float(probabilities[0]), float(probabilities[1])
     label, confidence = classify_probability(fake, reliable)
     explanation = explain_pipeline(model, text) if explain else []
-    return {"label": label, "confidence": confidence, "probabilities": {"fake": fake, "reliable": reliable}, "explanation": explanation, "model": {"name": "logreg_tfidf", "version": "0.1.0"}}
+    explainability = build_explainability(model, text) if explain else {
+        "linear": {"status": "disabled", "items": []},
+        "shap": {"status": "disabled", "items": []},
+        "lime": {"status": "disabled", "items": []},
+    }
+    explainability["linear"]["items"] = explanation
+    return {
+        "label": label,
+        "confidence": confidence,
+        "probabilities": {"fake": fake, "reliable": reliable},
+        "explanation": explanation,
+        "explainability": explainability,
+        "model": {"name": "logreg_tfidf", "version": "0.1.0"},
+    }
 

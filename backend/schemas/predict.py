@@ -27,6 +27,7 @@ class PredictionResponse(BaseModel):
     language: str
     model: dict[str, str]
     explanation: list[dict[str, float | str]]
+    explainability: dict[str, dict[str, object]]
     disclaimer: str
     created_at: datetime
 

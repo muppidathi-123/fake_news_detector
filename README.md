@@ -99,6 +99,11 @@ This writes `reports/error_analysis.md` with false-positive and false-negative e
 The baseline model's scope, evaluation policy, explainability behavior, and
 known limitations are documented in [docs/model_card.md](docs/model_card.md).
 
+Optional SHAP/LIME support can be installed with
+`python -m pip install -r requirements-explainability.txt`. The API reports
+`not_installed` for either method when its dependency is unavailable; the
+existing linear TF-IDF explanation remains the default lightweight method.
+
 ## Run the application
 
 ```powershell

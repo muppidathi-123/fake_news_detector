@@ -4,6 +4,7 @@ export type PredictionResult = {
   confidence: number;
   probabilities: { fake: number; reliable: number };
   explanation: Array<{ token: string; weight: number; direction: string }>;
+  explainability: Record<string, { status: string; items: Array<{ token: string; weight: number; direction: string }> }>;
   disclaimer: string;
   model: { name: string; version: string };
 };
