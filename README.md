@@ -107,6 +107,19 @@ Open the API docs at `http://127.0.0.1:8000/docs`.
 
 The versioned API contract is also available under `/api/v1`: `/health`, `/analyze`, `/history`, `/history/{id}`, `/evidence/search`, and `/analytics`. The original root routes remain available for Streamlit compatibility while the Next.js frontend is developed.
 
+## Next.js frontend prototype
+
+The new frontend lives in `frontend-next/` and uses the versioned API while Streamlit remains available as the prototype. Run it from a separate terminal:
+
+```powershell
+cd frontend-next
+copy .env.example .env.local
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000`. The backend must be running at `http://127.0.0.1:8000`.
+
 Run the services in two PowerShell terminals from the repository root:
 
 Terminal 1:

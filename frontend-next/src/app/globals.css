@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+:root { --background: #070b16; --foreground: #e5edf8; }
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+* { box-sizing: border-box; }
+body { background: var(--background); color: var(--foreground); }
+::selection { background: #2563eb; color: white; }
