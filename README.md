@@ -166,7 +166,11 @@ python -m streamlit run frontend/app.py
 
 Before opening Streamlit, confirm `http://127.0.0.1:8000/health` returns a healthy response with `model_loaded` set to `true`. Then paste an article with at least 20 characters, select **Analyze**, and verify the result appears in **History**.
 
+The backend loads configuration from a local `.env` file. Copy `.env.example`
+to `.env`, keep secrets only in that untracked file, and use a comma-separated
+`ALLOWED_ORIGINS` value for trusted frontend origins.
+
 ## Important limitations
 
-The classifier identifies patterns learned from its training data; confidence is not factual certainty. ISOT has known publisher/format leakage and distribution bias. Results must be validated on a held-out, out-of-distribution dataset before making performance claims. Evidence verification is not yet implemented in this milestone and is shown as a separate unavailable state in the API/UI.
+The classifier identifies patterns learned from its training data; confidence is not factual certainty. ISOT has known publisher/format leakage and distribution bias. Results must be validated on a held-out, out-of-distribution dataset before making performance claims. Evidence verification is a separate fact-check review workflow and must not be treated as equivalent to the model prediction.
 
