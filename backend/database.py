@@ -6,28 +6,16 @@ from datetime import datetime, timezone
 
 from sqlalchemy import create_engine, text
 
+from backend.models import Base
+
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./fake_news.db")
 engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {})
 
 
 def init_db() -> None:
-    with engine.begin() as conn:
-        conn.execute(text("""
-            CREATE TABLE IF NOT EXISTS news_analysis (
-                id INTEGER PRIMARY KEY AUTOINCREMENT, text_hash TEXT NOT NULL,
-                text_snippet TEXT NOT NULL, language TEXT NOT NULL,
-                source_url TEXT, created_at TEXT NOT NULL
-            )
-        """))
-        conn.execute(text("""
-            CREATE TABLE IF NOT EXISTS predictions (
-                id INTEGER PRIMARY KEY AUTOINCREMENT, analysis_id INTEGER NOT NULL,
-                label TEXT NOT NULL, confidence REAL NOT NULL, prob_fake REAL NOT NULL,
-                prob_reliable REAL NOT NULL, explanation_json TEXT NOT NULL,
-                model_name TEXT NOT NULL, created_at TEXT NOT NULL,
-                FOREIGN KEY(analysis_id) REFERENCES news_analysis(id)
-            )
-        """))
+    # Local development remains self-sufficient. Production deployments should
+    # run `alembic upgrade head` as an explicit release step.
+    Base.metadata.create_all(engine)
 
 
 def save_prediction(text_value, language, source_url, result):

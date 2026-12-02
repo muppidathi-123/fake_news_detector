@@ -120,6 +120,23 @@ npm run dev
 
 Open `http://localhost:3000`. The backend must be running at `http://127.0.0.1:8000`.
 
+### Database setup
+
+Local development defaults to SQLite, so the application runs without a
+PostgreSQL server. Install the database tooling when you are ready to use
+PostgreSQL:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-db.txt
+$env:DATABASE_URL = "postgresql+psycopg://app_user:change-me@localhost:5432/fake_news"
+alembic upgrade head
+```
+
+For SQLite migrations, set `$env:DATABASE_URL = "sqlite:///./fake_news.db"`
+before running `alembic upgrade head`. The FastAPI startup path still creates
+missing tables for a convenient local first run; production deployments should
+run Alembic migrations as a release step.
+
 Run the services in two PowerShell terminals from the repository root:
 
 Terminal 1:
