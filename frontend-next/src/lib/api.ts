@@ -25,6 +25,13 @@ export type EvidenceResult = {
   }>;
 };
 
+export type ClaimExtractionResult = {
+  status: string;
+  provider: "llm" | "fallback";
+  claims: string[];
+  message: string;
+};
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 
 export async function analyzeArticle(input: {
@@ -66,6 +73,19 @@ export async function searchEvidence(claim: string): Promise<EvidenceResult> {
   if (!response.ok) {
     const detail = await response.text();
     throw new Error(detail || "The evidence request failed.");
+  }
+  return response.json();
+}
+
+export async function extractClaims(text: string): Promise<ClaimExtractionResult> {
+  const response = await fetch(`${API_URL}/api/v1/evidence/claims`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, limit: 5 }),
+  });
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(detail || "The claim extraction request failed.");
   }
   return response.json();
 }
