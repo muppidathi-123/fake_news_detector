@@ -12,6 +12,7 @@ from backend.schemas.predict import PredictRequest, PredictionResponse
 from backend.services import model_is_loaded, predict
 from backend.url_fetch import ArticleFetchError, fetch_article
 from evidence_engine.service import search_evidence
+from evidence_engine.claim_service import extract_article_claims
 
 router = APIRouter(prefix="/api/v1")
 
@@ -58,6 +59,11 @@ class EvidenceSearchRequest(BaseModel):
     claim: str = Field(min_length=10, max_length=2_000)
 
 
+class ClaimExtractionRequest(BaseModel):
+    text: str = Field(min_length=20, max_length=20_000)
+    limit: int = Field(default=5, ge=1, le=10)
+
+
 class UrlAnalyzeRequest(BaseModel):
     url: HttpUrl
     language: str = Field(default="auto", pattern="^(auto|en|ta)$")
@@ -87,6 +93,11 @@ def analyze_url(request: UrlAnalyzeRequest):
 @router.post("/evidence/search")
 def evidence_search(request: EvidenceSearchRequest):
     return search_evidence(request.claim)
+
+
+@router.post("/evidence/claims")
+def evidence_claims(request: ClaimExtractionRequest):
+    return extract_article_claims(request.text, request.limit)
 
 
 @router.get("/analytics")

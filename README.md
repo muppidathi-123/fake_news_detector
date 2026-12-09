@@ -111,6 +111,12 @@ short timeout, validates returned source URLs, preserves publisher/date/rating
 metadata, and returns `not_configured`, `provider_error`, or `no_results` when
 evidence cannot be retrieved. Model predictions are never used as evidence.
 
+The GenAI claim-extraction endpoint is `POST /api/v1/evidence/claims`. It uses
+local sentence extraction by default. To enable an OpenAI-compatible LLM, set
+`LLM_API_KEY`, `LLM_MODEL`, and optionally `LLM_BASE_URL` in `.env`. LLM output
+is parsed as JSON and accepted only when each returned claim occurs verbatim in
+the submitted article; otherwise the service falls back to local extraction.
+
 ## Run the application
 
 ```powershell

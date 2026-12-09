@@ -1,4 +1,5 @@
 from evidence_engine.claims import extract_claims
+from evidence_engine.claims import validate_claims
 from evidence_engine.service import _normalize_sources
 
 
@@ -32,3 +33,10 @@ def test_normalize_sources_discards_invalid_urls_and_keeps_review_metadata():
     )
     assert len(sources) == 1
     assert sources[0]["rating"] == "False"
+
+
+def test_validate_claims_rejects_claims_not_present_in_article():
+    article = "The council approved the plan on Tuesday."
+    assert validate_claims(article, ["The council approved the plan on Tuesday.", "The mayor resigned."], 5) == [
+        "The council approved the plan on Tuesday."
+    ]
