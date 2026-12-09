@@ -119,6 +119,10 @@ the submitted article; otherwise the service falls back to local extraction.
 `POST /api/v1/evidence/verify` runs this extraction and fact-check lookup for
 each claim in one request. When no provider is configured, it returns
 `insufficient_evidence` and an empty source list instead of guessing.
+When reviewed sources are available and the LLM is configured, the response
+also includes a grounded `synthesis` object. Its cited URLs are restricted to
+URLs returned by the evidence provider; if synthesis fails, the source records
+remain available for direct human review.
 
 ## Run the application
 

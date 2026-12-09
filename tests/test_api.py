@@ -45,6 +45,7 @@ def test_article_evidence_verification_keeps_provider_unconfigured_honest():
     assert response.status_code == 200
     assert response.json()["status"] == "no_results"
     assert response.json()["claims"][0]["verdict"] == "insufficient_evidence"
+    assert response.json()["claims"][0]["synthesis"]["status"] == "insufficient_evidence"
 
 
 def test_analytics_endpoint_returns_real_database_shape():
