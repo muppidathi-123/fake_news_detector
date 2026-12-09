@@ -13,6 +13,7 @@ from backend.services import model_is_loaded, predict
 from backend.url_fetch import ArticleFetchError, fetch_article
 from evidence_engine.service import search_evidence
 from evidence_engine.claim_service import extract_article_claims
+from evidence_engine.verification import verify_article
 
 router = APIRouter(prefix="/api/v1")
 
@@ -64,6 +65,10 @@ class ClaimExtractionRequest(BaseModel):
     limit: int = Field(default=5, ge=1, le=10)
 
 
+class EvidenceVerificationRequest(ClaimExtractionRequest):
+    pass
+
+
 class UrlAnalyzeRequest(BaseModel):
     url: HttpUrl
     language: str = Field(default="auto", pattern="^(auto|en|ta)$")
@@ -98,6 +103,11 @@ def evidence_search(request: EvidenceSearchRequest):
 @router.post("/evidence/claims")
 def evidence_claims(request: ClaimExtractionRequest):
     return extract_article_claims(request.text, request.limit)
+
+
+@router.post("/evidence/verify")
+def evidence_verify(request: EvidenceVerificationRequest):
+    return verify_article(request.text, request.limit)
 
 
 @router.get("/analytics")

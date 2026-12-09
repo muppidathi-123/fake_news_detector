@@ -116,6 +116,9 @@ local sentence extraction by default. To enable an OpenAI-compatible LLM, set
 `LLM_API_KEY`, `LLM_MODEL`, and optionally `LLM_BASE_URL` in `.env`. LLM output
 is parsed as JSON and accepted only when each returned claim occurs verbatim in
 the submitted article; otherwise the service falls back to local extraction.
+`POST /api/v1/evidence/verify` runs this extraction and fact-check lookup for
+each claim in one request. When no provider is configured, it returns
+`insufficient_evidence` and an empty source list instead of guessing.
 
 ## Run the application
 

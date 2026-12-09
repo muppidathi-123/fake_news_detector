@@ -36,6 +36,17 @@ def test_claim_extraction_endpoint_has_safe_fallback():
     assert response.json()["claims"]
 
 
+def test_article_evidence_verification_keeps_provider_unconfigured_honest():
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/v1/evidence/verify",
+            json={"text": "The council approved a new transport plan on Tuesday."},
+        )
+    assert response.status_code == 200
+    assert response.json()["status"] == "no_results"
+    assert response.json()["claims"][0]["verdict"] == "insufficient_evidence"
+
+
 def test_analytics_endpoint_returns_real_database_shape():
     with TestClient(app) as client:
         response = client.get("/api/v1/analytics")
