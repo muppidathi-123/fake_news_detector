@@ -32,6 +32,25 @@ export type ClaimExtractionResult = {
   message: string;
 };
 
+export type EvidenceVerificationResult = {
+  status: string;
+  claim_provider: string;
+  message: string;
+  claims: Array<{
+    claim: string;
+    status: string;
+    verdict: string;
+    message: string;
+    sources: EvidenceResult["sources"];
+    synthesis: {
+      status: string;
+      verdict: string;
+      summary: string;
+      source_urls: string[];
+    };
+  }>;
+};
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 
 export async function analyzeArticle(input: {
@@ -86,6 +105,19 @@ export async function extractClaims(text: string): Promise<ClaimExtractionResult
   if (!response.ok) {
     const detail = await response.text();
     throw new Error(detail || "The claim extraction request failed.");
+  }
+  return response.json();
+}
+
+export async function verifyEvidence(text: string): Promise<EvidenceVerificationResult> {
+  const response = await fetch(`${API_URL}/api/v1/evidence/verify`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, limit: 5 }),
+  });
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(detail || "The evidence verification request failed.");
   }
   return response.json();
 }
