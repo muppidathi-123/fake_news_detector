@@ -180,6 +180,15 @@ python -m src.evaluation.external_error_analysis datasets/external/recent_news.c
 
 This writes false-positive and false-negative examples for human inspection.
 
+Inspect probability-threshold trade-offs without changing production behavior:
+
+```powershell
+python -m src.evaluation.threshold_analysis datasets/external/recent_news.csv
+```
+
+The suggested threshold is for review only and must be validated on a
+representative labeled dataset before adoption.
+
 The versioned API contract is also available under `/api/v1`: `/health`, `/analyze`, `/history`, `/history/{id}`, `/evidence/search`, and `/analytics`. The original root routes remain available for Streamlit compatibility while the Next.js frontend is developed.
 
 `POST /api/v1/analyze/url` also accepts public HTTP(S) article URLs. It blocks
