@@ -45,12 +45,45 @@ Regression decision. These tokens describe model behavior and are not causal
 evidence. The UI must keep this explanation separate from the evidence
 verification result.
 
+## External validation and monitoring artifacts
+
+The repository includes repeatable diagnostics for data and deployment review:
+
+- `src/evaluation/evaluate_external.py` evaluates an independently supplied CSV.
+- `src/evaluation/external_error_analysis.py` lists false-positive and
+  false-negative examples for human review.
+- `src/evaluation/drift_analysis.py` compares text length, token counts, and
+  vocabulary overlap with the training data.
+- `src/evaluation/calibration_report.py` measures confidence calibration using
+  expected calibration error.
+- `src/evaluation/threshold_analysis.py` compares thresholds without changing
+  the production decision policy.
+
+The generated reports under `reports/generated/` are dataset-specific evidence,
+not permanent model guarantees. A release should record the dataset identity,
+labeling process, model artifact hash, and evaluation date.
+
+## Release gates
+
+Before presenting this model as a production capability:
+
+1. Evaluate on independently labeled, recent articles from unseen publishers.
+2. Review false positives and false negatives with a domain expert.
+3. Check calibration and drift on the intended serving population.
+4. Keep model prediction, evidence retrieval, and source credibility as
+   separate signals in the user interface.
+5. Require human review for inconclusive, high-impact, or temporally conflicting
+   claims.
+6. Do not change the threshold or retrain using the external test set.
+
 ## Limitations and risks
 
 - English-language training data does not establish Tamil support.
 - The model can learn source, formatting, topic, or time-period artifacts.
 - Confidence is a model score and is not automatically a calibrated factual
   probability.
-- The evidence endpoint remains unavailable until a real retrieval and source
-  verification workflow is configured.
+- Evidence quality depends on the configured provider. Missing sources or
+  passages are reported as unavailable rather than generated.
+- The optional semantic reranker is not enabled unless its dependency and model
+  are explicitly configured.
 - Human review and independent sources are required for consequential claims.
