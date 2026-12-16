@@ -10,6 +10,7 @@ from src.evaluation.evaluate_external import evaluate_external
 from src.evaluation.external_error_analysis import write_external_error_report
 from src.evaluation.threshold_analysis import evaluate_thresholds
 from src.evaluation.drift_analysis import analyze_drift
+from src.evaluation.calibration_report import calibration_report
 
 
 def test_health_endpoint():
@@ -167,6 +168,17 @@ def test_drift_analysis_rejects_missing_content_column(tmp_path):
         assert "content column" in str(exc)
     else:
         raise AssertionError("Expected drift analysis schema validation to fail")
+
+
+def test_calibration_report_rejects_missing_content_column(tmp_path):
+    dataset = tmp_path / "external.csv"
+    dataset.write_text("headline,label\nExample,1\n", encoding="utf-8")
+    try:
+        calibration_report(dataset, "missing-model.joblib")
+    except ValueError as exc:
+        assert "missing columns" in str(exc)
+    else:
+        raise AssertionError("Expected calibration schema validation to fail")
 
 
 def test_analytics_endpoint_returns_real_database_shape():

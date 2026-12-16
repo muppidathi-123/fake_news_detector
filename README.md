@@ -169,6 +169,15 @@ python -m src.evaluation.evaluate_external path/to/external.csv
 `path/to/external.csv` is only an example. On Windows, use a real path, for
 example `datasets/external/recent_news.csv`.
 
+Measure confidence calibration with:
+
+```powershell
+python -m src.evaluation.calibration_report datasets/external/recent_news.csv
+```
+
+The report includes expected calibration error (ECE). It is diagnostic only;
+do not present model confidence as factual probability.
+
 The generated report is explicitly marked `external_out_of_distribution` and
 must not be interpreted as proof of factual truth-detection performance.
 
