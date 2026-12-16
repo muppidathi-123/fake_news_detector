@@ -6,6 +6,7 @@ from evidence_engine.passages import select_passage
 from evidence_engine.semantic import semantic_rerank
 from evidence_engine.temporal import analyze_temporal_context
 from src.evaluation.evaluate_external import _normalise_labels
+from src.evaluation.evaluate_external import evaluate_external
 
 
 def test_health_endpoint():
@@ -117,6 +118,17 @@ def test_temporal_check_flags_only_reviews_predating_dated_claim():
 def test_external_evaluation_normalises_supported_text_labels():
     labels = _normalise_labels(__import__("pandas").Series(["fake", "reliable", "true", "false"]))
     assert labels.tolist() == [0, 1, 1, 0]
+
+
+def test_external_evaluation_rejects_missing_schema(tmp_path):
+    dataset = tmp_path / "external.csv"
+    dataset.write_text("headline,label\nExample,1\n", encoding="utf-8")
+    try:
+        evaluate_external(dataset, "missing-model.joblib")
+    except ValueError as exc:
+        assert "missing columns" in str(exc)
+    else:
+        raise AssertionError("Expected the external schema validation to fail")
 
 
 def test_analytics_endpoint_returns_real_database_shape():

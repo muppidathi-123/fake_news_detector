@@ -166,6 +166,9 @@ Evaluate the production model on an independent CSV with `content` and
 python -m src.evaluation.evaluate_external path/to/external.csv
 ```
 
+`path/to/external.csv` is only an example. On Windows, use a real path, for
+example `datasets/external/recent_news.csv`.
+
 The generated report is explicitly marked `external_out_of_distribution` and
 must not be interpreted as proof of factual truth-detection performance.
 

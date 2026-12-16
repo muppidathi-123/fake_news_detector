@@ -66,4 +66,14 @@ if __name__ == "__main__":
     parser.add_argument("--model", default="models/classical/logreg_tfidf.joblib")
     parser.add_argument("--report", default="reports/generated/external_evaluation.json")
     args = parser.parse_args()
-    print(json.dumps(evaluate_external(args.dataset, args.model, args.report), indent=2))
+    dataset = Path(args.dataset)
+    if not dataset.is_file():
+        parser.error(
+            f"External dataset not found: {dataset}. Replace the example path with a real CSV "
+            "containing content and label columns."
+        )
+    try:
+        result = evaluate_external(dataset, args.model, args.report)
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+    print(json.dumps(result, indent=2))
