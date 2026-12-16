@@ -123,6 +123,9 @@ When reviewed sources are available and the LLM is configured, the response
 also includes a grounded `synthesis` object. Its cited URLs are restricted to
 URLs returned by the evidence provider; if synthesis fails, the source records
 remain available for direct human review.
+`POST /api/v1/source/analyze` returns transparent URL-level indicators such as
+HTTPS and IP-address usage. It intentionally returns `review_required` rather
+than assigning a publisher reliability label.
 
 ## Run the application
 

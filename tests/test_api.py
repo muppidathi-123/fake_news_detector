@@ -48,6 +48,14 @@ def test_article_evidence_verification_keeps_provider_unconfigured_honest():
     assert response.json()["claims"][0]["synthesis"]["status"] == "insufficient_evidence"
 
 
+def test_source_analysis_returns_indicators_not_a_reliability_verdict():
+    with TestClient(app) as client:
+        response = client.post("/api/v1/source/analyze", json={"url": "https://example.com/news"})
+    assert response.status_code == 200
+    assert response.json()["assessment"] == "review_required"
+    assert response.json()["indicators"]["https"] is True
+
+
 def test_analytics_endpoint_returns_real_database_shape():
     with TestClient(app) as client:
         response = client.get("/api/v1/analytics")
