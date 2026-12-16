@@ -7,6 +7,7 @@ from urllib.parse import urlparse
 import httpx
 
 from evidence_engine.claims import extract_claims
+from evidence_engine.ranking import rank_evidence
 
 
 def search_evidence(claim: str) -> dict[str, Any]:
@@ -43,7 +44,7 @@ def search_evidence(claim: str) -> dict[str, Any]:
             "message": f"Evidence provider unavailable: {type(exc).__name__}.",
         }
 
-    sources = _normalize_sources(payload.get("claims", []))
+    sources = rank_evidence(claim, _normalize_sources(payload.get("claims", [])))
     return {
         "status": "results_found" if sources else "no_results",
         "verdict": _summarize_verdict(sources),

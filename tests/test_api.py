@@ -1,6 +1,7 @@
 from fastapi.testclient import TestClient
 
 from backend.main import app
+from evidence_engine.ranking import rank_evidence
 
 
 def test_health_endpoint():
@@ -68,6 +69,20 @@ def test_claim_report_returns_structured_review_fields():
     assert report["human_review_required"] is True
     assert report["claims"][0]["claim_id"] == "claim-001"
     assert "support_score" in report["claims"][0]
+
+
+def test_evidence_ranking_is_transparent_about_missing_passages():
+    ranked = rank_evidence(
+        "The council approved the transport plan.",
+        [
+            {"url": "https://example.com/1", "claim": "The council approved the transport plan.", "title": "Review"},
+            {"url": "https://example.com/2", "claim": "A different claim", "title": "Other"},
+        ],
+    )
+    assert ranked[0]["evidence_rank"] == 1
+    assert ranked[0]["relevance_score"] >= ranked[1]["relevance_score"]
+    assert ranked[0]["evidence_type"] == "fact_check_review_metadata"
+    assert ranked[0]["passage_available"] is False
 
 
 def test_analytics_endpoint_returns_real_database_shape():

@@ -130,6 +130,10 @@ than assigning a publisher reliability label.
 entities, evidence records, support/contradiction scores, temporal-analysis
 status, and a human-review flag. It is the foundation for the future evidence
 graph and multilingual verification layers.
+Returned evidence records also include deterministic relevance ranking fields.
+The current fact-check provider supplies review metadata, not source passages,
+so `passage_available` remains false until a reviewed passage-retrieval provider
+is integrated.
 
 ## Run the application
 
