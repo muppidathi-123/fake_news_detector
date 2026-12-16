@@ -15,6 +15,7 @@ from evidence_engine.service import search_evidence
 from evidence_engine.claim_service import extract_article_claims
 from evidence_engine.verification import verify_article
 from evidence_engine.source_analysis import analyze_source
+from evidence_engine.claim_report import build_claim_report
 
 router = APIRouter(prefix="/api/v1")
 
@@ -113,6 +114,11 @@ def evidence_claims(request: ClaimExtractionRequest):
 @router.post("/evidence/verify")
 def evidence_verify(request: EvidenceVerificationRequest):
     return verify_article(request.text, request.limit)
+
+
+@router.post("/evidence/report")
+def evidence_report(request: EvidenceVerificationRequest):
+    return build_claim_report(request.text, request.limit)
 
 
 @router.post("/source/analyze")

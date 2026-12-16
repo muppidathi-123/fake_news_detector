@@ -56,6 +56,20 @@ def test_source_analysis_returns_indicators_not_a_reliability_verdict():
     assert response.json()["indicators"]["https"] is True
 
 
+def test_claim_report_returns_structured_review_fields():
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/v1/evidence/report",
+            json={"text": "The council approved a new transport plan on Tuesday."},
+        )
+    assert response.status_code == 200
+    report = response.json()
+    assert report["overall_assessment"] == "insufficient_evidence"
+    assert report["human_review_required"] is True
+    assert report["claims"][0]["claim_id"] == "claim-001"
+    assert "support_score" in report["claims"][0]
+
+
 def test_analytics_endpoint_returns_real_database_shape():
     with TestClient(app) as client:
         response = client.get("/api/v1/analytics")

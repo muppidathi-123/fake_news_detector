@@ -126,6 +126,10 @@ remain available for direct human review.
 `POST /api/v1/source/analyze` returns transparent URL-level indicators such as
 HTTPS and IP-address usage. It intentionally returns `review_required` rather
 than assigning a publisher reliability label.
+`POST /api/v1/evidence/report` returns a structured claim report with claim IDs,
+entities, evidence records, support/contradiction scores, temporal-analysis
+status, and a human-review flag. It is the foundation for the future evidence
+graph and multilingual verification layers.
 
 ## Run the application
 
