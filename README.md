@@ -189,6 +189,16 @@ python -m src.evaluation.threshold_analysis datasets/external/recent_news.csv
 The suggested threshold is for review only and must be validated on a
 representative labeled dataset before adoption.
 
+Inspect text distribution shift between the training reference and external
+data with:
+
+```powershell
+python -m src.evaluation.drift_analysis datasets/processed/train.csv datasets/external/recent_news.csv
+```
+
+This reports text length, token counts, and overlap with the production TF-IDF
+vocabulary. It is a diagnostic, not a factuality measure.
+
 The versioned API contract is also available under `/api/v1`: `/health`, `/analyze`, `/history`, `/history/{id}`, `/evidence/search`, and `/analytics`. The original root routes remain available for Streamlit compatibility while the Next.js frontend is developed.
 
 `POST /api/v1/analyze/url` also accepts public HTTP(S) article URLs. It blocks
