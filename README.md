@@ -172,6 +172,14 @@ example `datasets/external/recent_news.csv`.
 The generated report is explicitly marked `external_out_of_distribution` and
 must not be interpreted as proof of factual truth-detection performance.
 
+Review external mistakes with:
+
+```powershell
+python -m src.evaluation.external_error_analysis datasets/external/recent_news.csv
+```
+
+This writes false-positive and false-negative examples for human inspection.
+
 The versioned API contract is also available under `/api/v1`: `/health`, `/analyze`, `/history`, `/history/{id}`, `/evidence/search`, and `/analytics`. The original root routes remain available for Streamlit compatibility while the Next.js frontend is developed.
 
 `POST /api/v1/analyze/url` also accepts public HTTP(S) article URLs. It blocks

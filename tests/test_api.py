@@ -7,6 +7,7 @@ from evidence_engine.semantic import semantic_rerank
 from evidence_engine.temporal import analyze_temporal_context
 from src.evaluation.evaluate_external import _normalise_labels
 from src.evaluation.evaluate_external import evaluate_external
+from src.evaluation.external_error_analysis import write_external_error_report
 
 
 def test_health_endpoint():
@@ -129,6 +130,17 @@ def test_external_evaluation_rejects_missing_schema(tmp_path):
         assert "missing columns" in str(exc)
     else:
         raise AssertionError("Expected the external schema validation to fail")
+
+
+def test_external_error_report_rejects_missing_schema(tmp_path):
+    dataset = tmp_path / "external.csv"
+    dataset.write_text("headline,label\nExample,1\n", encoding="utf-8")
+    try:
+        write_external_error_report(dataset, "missing-model.joblib")
+    except ValueError as exc:
+        assert "missing columns" in str(exc)
+    else:
+        raise AssertionError("Expected external error analysis schema validation to fail")
 
 
 def test_analytics_endpoint_returns_real_database_shape():
