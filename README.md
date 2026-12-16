@@ -178,6 +178,11 @@ python -m src.evaluation.calibration_report datasets/external/recent_news.csv
 The report includes expected calibration error (ECE). It is diagnostic only;
 do not present model confidence as factual probability.
 
+The API also exposes process-local telemetry at `GET /api/v1/monitoring`,
+including prediction count, label distribution, uptime, and recent inference
+latency. This is suitable for local development; production multi-worker
+deployments should export metrics to Prometheus or a managed monitoring system.
+
 The generated report is explicitly marked `external_out_of_distribution` and
 must not be interpreted as proof of factual truth-detection performance.
 

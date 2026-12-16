@@ -27,6 +27,15 @@ def test_versioned_health_endpoint():
         assert response.json()["api_version"] == "v1"
 
 
+def test_monitoring_endpoint_returns_telemetry_shape():
+    with TestClient(app) as client:
+        response = client.get("/api/v1/monitoring")
+    assert response.status_code == 200
+    payload = response.json()
+    assert "predictions_total" in payload
+    assert "latency_ms" in payload
+
+
 def test_evidence_endpoint_does_not_fabricate_sources():
     with TestClient(app) as client:
         response = client.post("/api/v1/evidence/search", json={"claim": "The council approved the plan."})

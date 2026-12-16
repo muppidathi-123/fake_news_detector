@@ -16,6 +16,8 @@ from evidence_engine.claim_service import extract_article_claims
 from evidence_engine.verification import verify_article
 from evidence_engine.source_analysis import analyze_source
 from evidence_engine.claim_report import build_claim_report
+from backend.monitoring import record_prediction, snapshot
+from time import perf_counter
 
 router = APIRouter(prefix="/api/v1")
 
@@ -27,6 +29,7 @@ def health():
 
 @router.post("/analyze", response_model=PredictionResponse)
 def analyze(request: PredictRequest):
+    started = perf_counter()
     try:
         result = predict(
             (request.headline + "\n" if request.headline else "") + request.text,
@@ -34,6 +37,7 @@ def analyze(request: PredictRequest):
         )
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
+    record_prediction(result["label"], (perf_counter() - started) * 1000)
     language = "en" if request.language == "auto" else request.language
     analysis_id, created_at = save_prediction(request.text, language, request.source_url, result)
     return {
@@ -129,6 +133,11 @@ def source_analyze(request: SourceAnalysisRequest):
 @router.get("/analytics")
 def analytics():
     return get_analytics()
+
+
+@router.get("/monitoring")
+def monitoring():
+    return snapshot(model_is_loaded())
 
 
 @router.get("/model-info")
