@@ -137,6 +137,10 @@ Returned evidence records also include deterministic relevance ranking fields.
 The current fact-check provider supplies review metadata, not source passages,
 so `passage_available` remains false until a reviewed passage-retrieval provider
 is integrated.
+Set `EVIDENCE_PASSAGE_RETRIEVAL=true` only when you want the backend to fetch
+bounded passages from returned public evidence URLs. URL safety checks, size
+limits, and retrieval-failure states are preserved; unavailable passages are
+never invented.
 
 ## Run the application
 

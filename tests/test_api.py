@@ -2,6 +2,7 @@ from fastapi.testclient import TestClient
 
 from backend.main import app
 from evidence_engine.ranking import rank_evidence
+from evidence_engine.passages import select_passage
 
 
 def test_health_endpoint():
@@ -85,6 +86,14 @@ def test_evidence_ranking_is_transparent_about_missing_passages():
     assert ranked[0]["relevance_score"] >= ranked[1]["relevance_score"]
     assert ranked[0]["evidence_type"] == "fact_check_review_metadata"
     assert ranked[0]["passage_available"] is False
+
+
+def test_passage_selector_returns_claim_relevant_text_only():
+    passage = select_passage(
+        "The council approved the transport plan.",
+        "An unrelated introduction. The council approved the transport plan on Tuesday. More context follows.",
+    )
+    assert "council approved" in passage
 
 
 def test_analytics_endpoint_returns_real_database_shape():
