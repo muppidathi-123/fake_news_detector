@@ -157,6 +157,18 @@ streamlit run frontend/app.py
 
 Open the API docs at `http://127.0.0.1:8000/docs`.
 
+## External evaluation
+
+Evaluate the production model on an independent CSV with `content` and
+`label` columns. Labels may be `0/1`, `fake/reliable`, or `false/true`:
+
+```powershell
+python -m src.evaluation.evaluate_external path/to/external.csv
+```
+
+The generated report is explicitly marked `external_out_of_distribution` and
+must not be interpreted as proof of factual truth-detection performance.
+
 The versioned API contract is also available under `/api/v1`: `/health`, `/analyze`, `/history`, `/history/{id}`, `/evidence/search`, and `/analytics`. The original root routes remain available for Streamlit compatibility while the Next.js frontend is developed.
 
 `POST /api/v1/analyze/url` also accepts public HTTP(S) article URLs. It blocks

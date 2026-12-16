@@ -5,6 +5,7 @@ from evidence_engine.ranking import rank_evidence
 from evidence_engine.passages import select_passage
 from evidence_engine.semantic import semantic_rerank
 from evidence_engine.temporal import analyze_temporal_context
+from src.evaluation.evaluate_external import _normalise_labels
 
 
 def test_health_endpoint():
@@ -111,6 +112,11 @@ def test_temporal_check_flags_only_reviews_predating_dated_claim():
     )
     assert result["temporal_conflict"] is True
     assert result["claim_dates"] == ["2024-01-01"]
+
+
+def test_external_evaluation_normalises_supported_text_labels():
+    labels = _normalise_labels(__import__("pandas").Series(["fake", "reliable", "true", "false"]))
+    assert labels.tolist() == [0, 1, 1, 0]
 
 
 def test_analytics_endpoint_returns_real_database_shape():
