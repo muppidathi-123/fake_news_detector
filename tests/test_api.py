@@ -4,6 +4,7 @@ from backend.main import app
 from evidence_engine.ranking import rank_evidence
 from evidence_engine.passages import select_passage
 from evidence_engine.semantic import semantic_rerank
+from evidence_engine.temporal import analyze_temporal_context
 
 
 def test_health_endpoint():
@@ -101,6 +102,15 @@ def test_semantic_ranking_is_disabled_without_model_configuration(monkeypatch):
     monkeypatch.delenv("EVIDENCE_EMBEDDING_MODEL", raising=False)
     sources = [{"url": "https://example.com/review"}]
     assert semantic_rerank("A claim", sources) == sources
+
+
+def test_temporal_check_flags_only_reviews_predating_dated_claim():
+    result = analyze_temporal_context(
+        "The policy changed in 2024.",
+        [{"publication_date": "2023-06-01"}],
+    )
+    assert result["temporal_conflict"] is True
+    assert result["claim_dates"] == ["2024-01-01"]
 
 
 def test_analytics_endpoint_returns_real_database_shape():

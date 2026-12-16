@@ -4,6 +4,7 @@ import re
 from typing import Any
 
 from evidence_engine.verification import verify_article
+from evidence_engine.temporal import analyze_temporal_context
 
 
 _ENTITY_PATTERN = re.compile(r"\b[A-Z][A-Za-z0-9-]*(?:\s+[A-Z][A-Za-z0-9-]*){0,3}\b")
@@ -36,16 +37,18 @@ def _claim_record(index: int, item: dict[str, Any]) -> dict[str, Any]:
     supported = sum(word in ratings for word in ("true", "correct", "accurate"))
     contradicted = sum(word in ratings for word in ("false", "incorrect", "misleading"))
     total = supported + contradicted
+    temporal = analyze_temporal_context(item["claim"], sources)
     return {
         "claim_id": f"claim-{index:03d}",
         "text": item["claim"],
         "entities": _entities(item["claim"]),
-        "events": [],
+        "events": [{"date": value} for value in temporal["claim_dates"]],
         "evidence": sources,
         "support_score": round(supported / total, 3) if total else 0.0,
         "contradiction_score": round(contradicted / total, 3) if total else 0.0,
-        "temporal_conflict": False,
-        "temporal_note": "Temporal conflict analysis requires event dates from evidence passages.",
+        "temporal_conflict": temporal["temporal_conflict"],
+        "temporal_note": temporal["note"],
+        "temporal_context": temporal,
         "verdict": item.get("synthesis", {}).get("verdict", item.get("verdict", "insufficient_evidence")),
         "synthesis": item.get("synthesis", {}),
     }
