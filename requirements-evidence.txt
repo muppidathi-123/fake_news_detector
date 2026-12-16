@@ -1,0 +1,2 @@
+# Optional semantic evidence reranking; CPU inference is supported.
+sentence-transformers>=3.0,<6

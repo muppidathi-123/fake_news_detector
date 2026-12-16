@@ -141,6 +141,9 @@ Set `EVIDENCE_PASSAGE_RETRIEVAL=true` only when you want the backend to fetch
 bounded passages from returned public evidence URLs. URL safety checks, size
 limits, and retrieval-failure states are preserved; unavailable passages are
 never invented.
+Semantic reranking is also optional. Set `EVIDENCE_EMBEDDING_MODEL` to a
+Sentence Transformers model name after installing the optional dependency.
+Without that setting, the deterministic CPU ranking remains the active path.
 
 ## Run the application
 

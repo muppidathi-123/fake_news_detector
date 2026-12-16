@@ -3,6 +3,7 @@ from fastapi.testclient import TestClient
 from backend.main import app
 from evidence_engine.ranking import rank_evidence
 from evidence_engine.passages import select_passage
+from evidence_engine.semantic import semantic_rerank
 
 
 def test_health_endpoint():
@@ -94,6 +95,12 @@ def test_passage_selector_returns_claim_relevant_text_only():
         "An unrelated introduction. The council approved the transport plan on Tuesday. More context follows.",
     )
     assert "council approved" in passage
+
+
+def test_semantic_ranking_is_disabled_without_model_configuration(monkeypatch):
+    monkeypatch.delenv("EVIDENCE_EMBEDDING_MODEL", raising=False)
+    sources = [{"url": "https://example.com/review"}]
+    assert semantic_rerank("A claim", sources) == sources
 
 
 def test_analytics_endpoint_returns_real_database_shape():

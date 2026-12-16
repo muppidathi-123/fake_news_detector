@@ -9,6 +9,7 @@ import httpx
 from evidence_engine.claims import extract_claims
 from evidence_engine.ranking import rank_evidence
 from evidence_engine.passages import enrich_sources_with_passages
+from evidence_engine.semantic import semantic_rerank
 
 
 def search_evidence(claim: str) -> dict[str, Any]:
@@ -48,6 +49,7 @@ def search_evidence(claim: str) -> dict[str, Any]:
     sources = rank_evidence(claim, _normalize_sources(payload.get("claims", [])))
     if os.getenv("EVIDENCE_PASSAGE_RETRIEVAL", "false").lower() == "true":
         sources = enrich_sources_with_passages(claim, sources)
+    sources = semantic_rerank(claim, sources)
     return {
         "status": "results_found" if sources else "no_results",
         "verdict": _summarize_verdict(sources),
