@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { z } from "zod";
 
-import { analyzeArticle, analyzeUrlArticle, ClaimExtractionResult, extractClaims, EvidenceResult, EvidenceVerificationResult, PredictionResult, searchEvidence, verifyEvidence } from "@/lib/api";
+import { analyzeArticle, analyzeUrlArticle, ClaimExtractionResult, ClaimReportResult, extractClaims, EvidenceResult, EvidenceVerificationResult, getClaimReport, PredictionResult, searchEvidence, verifyEvidence } from "@/lib/api";
 
 const formSchema = z.object({
   headline: z.string().max(500, "Headline must be 500 characters or less").optional(),
@@ -40,6 +40,7 @@ export default function Home() {
   const [selectedClaim, setSelectedClaim] = useState<string | null>(null);
   const [verificationLoading, setVerificationLoading] = useState(false);
   const [verification, setVerification] = useState<EvidenceVerificationResult | null>(null);
+  const [claimReport, setClaimReport] = useState<ClaimReportResult | null>(null);
   const [articleText, setArticleText] = useState("");
   const { register, handleSubmit, setValue, formState: { errors } } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -54,6 +55,7 @@ export default function Home() {
     setClaims(null);
     setSelectedClaim(null);
     setVerification(null);
+    setClaimReport(null);
     setArticleText(values.text);
     try {
       setResult(values.url ? await analyzeUrlArticle(values.url) : await analyzeArticle(values));
@@ -96,6 +98,18 @@ export default function Home() {
       setVerification(await verifyEvidence(articleText));
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Unable to verify article evidence.");
+    } finally {
+      setVerificationLoading(false);
+    }
+  };
+
+  const onRunClaimReport = async () => {
+    setVerificationLoading(true);
+    setError(null);
+    try {
+      setClaimReport(await getClaimReport(articleText));
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Unable to build the claim report.");
     } finally {
       setVerificationLoading(false);
     }
@@ -174,11 +188,12 @@ export default function Home() {
           <div className="mt-8 border-t border-white/10 pt-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div><h3 className="text-sm font-semibold text-slate-200">Evidence verification</h3><p className="mt-1 text-xs text-slate-500">Extract claims first, then review sources one claim at a time.</p></div>
-              <div className="flex flex-wrap gap-2"><button onClick={onExtractClaims} disabled={claimsLoading || !articleText.trim()} className="rounded-lg border border-blue-400/30 px-3 py-2 text-xs font-semibold text-blue-200 transition hover:bg-blue-400/10 disabled:opacity-50">{claimsLoading ? "Extracting…" : "Extract verifiable claims"}</button><button onClick={onVerifyEvidence} disabled={verificationLoading || !articleText.trim()} className="rounded-lg bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/25 disabled:opacity-50">{verificationLoading ? "Reviewing…" : "Run evidence review"}</button></div>
+              <div className="flex flex-wrap gap-2"><button onClick={onExtractClaims} disabled={claimsLoading || !articleText.trim()} className="rounded-lg border border-blue-400/30 px-3 py-2 text-xs font-semibold text-blue-200 transition hover:bg-blue-400/10 disabled:opacity-50">{claimsLoading ? "Extracting…" : "Extract verifiable claims"}</button><button onClick={onVerifyEvidence} disabled={verificationLoading || !articleText.trim()} className="rounded-lg bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/25 disabled:opacity-50">{verificationLoading ? "Reviewing…" : "Run evidence review"}</button><button onClick={onRunClaimReport} disabled={verificationLoading || !articleText.trim()} className="rounded-lg bg-violet-500/15 px-3 py-2 text-xs font-semibold text-violet-200 transition hover:bg-violet-500/25 disabled:opacity-50">{verificationLoading ? "Building…" : "Build claim graph"}</button></div>
             </div>
             {claims && <div className="mt-4 rounded-xl border border-white/10 bg-slate-950/50 p-4"><div className="flex flex-wrap items-center justify-between gap-3"><p className="text-xs text-slate-500">Provider: {claims.provider} · {claims.message}</p><span className="rounded-full bg-blue-400/10 px-2 py-1 text-xs text-blue-200">{claims.claims.length} claims</span></div>{claims.claims.length > 0 ? <div className="mt-4 space-y-3">{claims.claims.map((claim) => <div key={claim} className="flex flex-col gap-3 rounded-lg border border-white/10 p-3 sm:flex-row sm:items-center sm:justify-between"><p className="text-sm leading-6 text-slate-300">{claim}</p><button onClick={() => onEvidenceSearch(claim)} disabled={evidenceLoading} className="shrink-0 rounded-lg border border-emerald-400/30 px-3 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-400/10 disabled:opacity-50">{evidenceLoading && selectedClaim === claim ? "Searching…" : "Check evidence"}</button></div>)}</div> : <p className="mt-3 text-sm text-slate-500">No independently verifiable claims were found.</p>}</div>}
             {verification && <div className="mt-4 rounded-xl border border-emerald-400/15 bg-emerald-400/[0.04] p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-semibold text-emerald-200">Grounded evidence review</p><p className="mt-1 text-xs text-slate-500">{verification.message}</p></div><span className="rounded-full bg-emerald-400/10 px-2 py-1 text-xs text-emerald-200">{verification.status}</span></div><div className="mt-4 space-y-3">{verification.claims.map((item) => <div key={item.claim} className="rounded-lg border border-white/10 bg-slate-950/40 p-3"><p className="text-sm text-slate-200">{item.claim}</p><p className="mt-2 text-xs uppercase tracking-wide text-amber-200">{item.synthesis.verdict.replaceAll("_", " ")}</p><p className="mt-2 text-sm leading-6 text-slate-400">{item.synthesis.summary}</p></div>)}</div></div>}
             {evidence && <div className="mt-4 rounded-xl border border-white/10 bg-slate-950/50 p-4"><div className="flex flex-wrap gap-2 text-xs"><span className="rounded-full bg-blue-400/10 px-2 py-1 text-blue-200">Status: {evidence.status}</span><span className="rounded-full bg-amber-400/10 px-2 py-1 text-amber-200">Assessment: {evidence.verdict.replaceAll("_", " ")}</span></div><p className="mt-3 text-sm text-slate-400">{evidence.message}</p>{evidence.sources.length > 0 ? <div className="mt-4 space-y-3">{evidence.sources.map((source) => <a key={source.url} href={source.url} target="_blank" rel="noreferrer" className="block rounded-lg border border-white/10 p-3 transition hover:border-blue-300/40"><p className="text-sm font-medium text-blue-200">{source.title || source.rating || "Fact-check review"}</p><p className="mt-1 text-xs text-slate-500">{source.publisher} · {source.publication_date || "Date unavailable"}</p></a>)}</div> : <p className="mt-3 text-xs text-slate-500">No source reviews were returned.</p>}</div>}
+          {claimReport && <div className="mt-4 rounded-xl border border-violet-400/20 bg-violet-400/[0.04] p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-semibold text-violet-200">Provenance claim graph</p><p className="mt-1 text-xs text-slate-500">{claimReport.message}</p></div><span className="rounded-full bg-violet-400/10 px-2 py-1 text-xs text-violet-200">{claimReport.overall_assessment.replaceAll("_", " ")}</span></div><p className="mt-3 text-xs text-amber-200">Human review required: {claimReport.human_review_required ? "yes" : "no"} · {claimReport.evidence_graph.nodes.length} nodes · {claimReport.evidence_graph.edges.length} edges</p><div className="mt-4 space-y-3">{claimReport.claims.map((claim) => <div key={claim.claim_id} className="rounded-lg border border-white/10 bg-slate-950/40 p-3"><div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm text-slate-200">{claim.text}</p><span className="text-[11px] text-slate-500">{claim.claim_id}</span></div><p className="mt-2 text-xs text-slate-400">{claim.verdict.replaceAll("_", " ")} · support {(claim.support_score * 100).toFixed(0)}% · contradiction {(claim.contradiction_score * 100).toFixed(0)}%</p>{claim.evidence.length > 0 ? <div className="mt-3 space-y-2">{claim.evidence.map((source) => <a key={source.source_id} href={source.url} target="_blank" rel="noreferrer" className="block rounded border border-white/10 p-2 hover:border-violet-300/40"><p className="text-xs text-violet-200">#{source.evidence_rank ?? "-"} {source.title || source.rating || "Fact-check review"}</p><p className="mt-1 text-[11px] text-slate-500">{source.publisher || "Publisher unavailable"} · passage {source.passage_available ? "available" : "unavailable"}</p>{source.passage && <p className="mt-1 text-xs leading-5 text-slate-400">{source.passage}</p>}</a>)}</div> : <p className="mt-3 text-xs text-slate-500">No provider evidence was returned.</p>}</div>)}</div></div>}
           </div>
         </section>}
       </div>

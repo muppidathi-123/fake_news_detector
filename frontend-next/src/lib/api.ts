@@ -51,6 +51,30 @@ export type EvidenceVerificationResult = {
   }>;
 };
 
+export type ClaimReportResult = {
+  overall_assessment: string;
+  human_review_required: boolean;
+  claim_provider: string;
+  message: string;
+  claims: Array<{
+    claim_id: string;
+    text: string;
+    verdict: string;
+    support_score: number;
+    contradiction_score: number;
+    evidence: Array<EvidenceResult["sources"][number] & {
+      source_id: string;
+      evidence_rank?: number;
+      passage?: string;
+      passage_available?: boolean;
+    }>;
+  }>;
+  evidence_graph: {
+    nodes: Array<Record<string, string | boolean>>;
+    edges: Array<{ from: string; to: string; relation: string }>;
+  };
+};
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 
 export async function analyzeArticle(input: {
@@ -118,6 +142,19 @@ export async function verifyEvidence(text: string): Promise<EvidenceVerification
   if (!response.ok) {
     const detail = await response.text();
     throw new Error(detail || "The evidence verification request failed.");
+  }
+  return response.json();
+}
+
+export async function getClaimReport(text: string): Promise<ClaimReportResult> {
+  const response = await fetch(`${API_URL}/api/v1/evidence/report`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, limit: 5 }),
+  });
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(detail || "The claim report request failed.");
   }
   return response.json();
 }
