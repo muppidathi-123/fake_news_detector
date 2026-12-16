@@ -69,6 +69,8 @@ def test_claim_report_returns_structured_review_fields():
     assert report["human_review_required"] is True
     assert report["claims"][0]["claim_id"] == "claim-001"
     assert "support_score" in report["claims"][0]
+    assert "nodes" in report["evidence_graph"]
+    assert "edges" in report["evidence_graph"]
 
 
 def test_evidence_ranking_is_transparent_about_missing_passages():
